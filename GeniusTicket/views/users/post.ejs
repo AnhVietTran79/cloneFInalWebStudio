@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Post</title>
+        <meta charset="UTF-8">
+        <meta http-equiv="X-UA-Compatible" content="IE-edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+        <link rel="stylesheet" href="/css/style1.css">
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Jomhuria&display=swap');
+        </style>
+    </head>
+
+    <body>
+        <header role="banner">
+            <!--LIGHT/DARK MODE-->
+            <button id="theme-switch" role="button">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#5f6368"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Z"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#5f6368"><path d="M480-280q-83 0-141.5-58.5T280-480q0-83 58.5-141.5T480-680q83 0 141.5 58.5T680-480q0 83-58.5 141.5T480-280ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM256-650l-101-97 57-59 96 100-52 56Zm492 496-97-101 53-55 101 97-57 59Zm-98-550 97-101 59 57-100 96-56-52ZM154-212l101-97 55 53-97 101-59-57Z"/></svg>
+            </button>
+
+
+            <!--The whole code below is for navbar and login/register button-->
+            <h2 class="Webname"><a href="/home">Genius Ticket</a></h2>
+            <ion-icon class="menu-icon" name="menu-outline" onclick="showSidebar()"></ion-icon>
+        </header>
+
+        <div class="blank-space"></div>
+        <div class="blank-space"></div>
+
+        <!-- Page content-->
+        <div class="container mt-5">
+            <div class="row">
+                <div class="col-lg-8">
+                    <!-- Post content-->
+                    <article>
+                        <!-- Post header-->
+                        <div class="mb-4">
+                            <!-- Post title-->
+                            <h1 class="post-title"><%= post.title %></h1>
+                            <!-- Post meta content-->
+                            <div class="text-muted fst-italic mb-2"><%= new Date(post.createdAt).toLocaleString() %></div>
+        
+                        </div>
+                        <!-- Preview image figure-->
+                        <figure class="mb-4 ms-4">
+                            <% if (post.image !== undefined && post.image !== '') { %>
+                                <img class="img-fluid rounded" role="presentation" src="<%= post.image %>" alt="Post Image" />
+                            <% } else { %>
+                                <img class="img-fluid rounded" role="presentation" src="https://dummyimage.com/900x400/dee2e6/6c757d.jpg" alt="No Image To Show" />
+                            <% } %>
+                        </figure>
+                        <!-- Post content-->
+                        <section class="mb-5 ms-4">
+                            <p class="fs-2 mb-4"><%= post.content %></p>
+                        </section>
+                    </article>
+                    <!-- Comments section-->
+                    <section class="mb-5">
+                        <div class="card bg-light" id="comment-box">
+                            <div class="card-body">
+                                <!-- Comment form-->
+                                <h2 class="h1 mb-4">Leave a comment</h2>
+                                <form class="mb-4" id="comment-form" role="form">
+                                    <input type="hidden" name="post_id" value="<%= post._id %>">
+                                    <textarea class="form-control" name="comment" rows="3" placeholder="Join the discussion and leave a comment!" required></textarea><br>
+                                    <input type="submit" class="btn btn-primary mt-3" id="comment-submit-bttn">
+                                </form>
+
+                                <p class="com-status" style="color: green;"></p>
+
+                                <div class="blank-space"></div>
+
+                                <!-- Comment with nested comments-->
+                                <% 
+                                if(post.comments.length >= 0) { // Corrected condition
+                                    post.comments.reverse().forEach(function(comment) { 
+                                        %>
+                                        <div class="d-flex mb-4 flex-row" id="comment-section-per-user">
+                                            <div class="p-2 align-items-center" id="comment-section-user-pfp">
+                                                <img class="rounded-circle" role="presentation" src="userImages/<%= comment.user.image %>" style="height: auto; width: 75px;" alt="User Comment Image" />
+                                            </div>
+                                            <div class="ms-3 p-2 flex-fill flex-column" id="comment-section-user-content">
+                                                <div class="fw-bold" style="font-size: 35px;"><%= comment.user.name %></div>
+                                                <span class="comment-section-comment"><%= comment.comment %></span>
+                                                <p class="comment-timestamp">Timestamp: <%= new Date(comment.createdAt).toLocaleString() %></p>
+                                            </div>
+                                        </div>
+                                        <% 
+                                    });
+                                } 
+                                %>
+
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <script>
+             $(document).ready(function() {
+                $('#comment-form').submit(function(e) {
+                    e.preventDefault();
+
+                    var formData = $(this).serialize();
+                    console.log(formData);
+         
+                    $.ajax({
+                        url: '/blog/add-comment', // Corrected URL
+                        method: 'POST',
+                        data: formData,
+                        success: function(data) {
+                            $('.com-status').html(data.message);
+                            $('#comment-form')[0].reset(); // Reset form fields after submission
+                            setTimeout(function() {
+                                $('.com-status').text('');
+                            }, 5000);
+                            // Refresh the page
+                            setTimeout(function() {
+                                window.location.reload(); // Refresh the page to display new comments
+                            }, 1000);
+                        },
+                        error: function(err) {
+                            console.log("Error:", err); // Log any errors in the console
+                        }
+                    });
+                });
+            });
+
+            $(document).ready(function() {
+                console.log("jQuery is working!");
+            });
+        </script>
+
+        <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+        <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+        <script type="text/javascript" src="/js/darkmode.js" defer></script>
+        <script src="/js/script.js"></script>
+        <script src="/js/filter.js"></script>
+    </body>
+</html>

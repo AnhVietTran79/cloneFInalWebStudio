@@ -1,0 +1,16 @@
+{
+  "name": "cosc3060-2024-final-project-team-genius",
+  "version": "1.0.0",
+  "description": "Website Demo: http://127.0.0.1:3000/",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cosc3060-2024-final-project-team-genius": "file:"
+  },
+  "devDependencies": {}
+}
